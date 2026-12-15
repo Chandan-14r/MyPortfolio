@@ -126,10 +126,37 @@ export function ScrolltideHero() {
         }}
       />
 
+      {/* Top-right compact persona switcher (keeps bottom-center Nav clear) */}
+      <div className="relative z-10 w-full px-6 sm:px-10 md:px-16 pt-6 flex justify-end">
+        <div
+          className="inline-flex items-center gap-1 p-1 rounded-full bg-white/[0.06] border border-white/[0.12] backdrop-blur-md"
+          role="group"
+          aria-label="Viewer mode"
+        >
+          {(Object.keys(personas) as Persona[]).map((key) => {
+            const active = persona === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setPersona(key)}
+                className={`px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider transition-colors ${
+                  active
+                    ? "bg-white text-[#04050a] font-semibold"
+                    : "text-white/70 hover:text-white"
+                }`}
+              >
+                {key}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Top-left anchored editorial hero content */}
       <div
         ref={copyRef}
-        className="relative z-10 flex flex-col items-start pt-[20vh] md:pt-[23vh] px-6 sm:px-10 md:px-16 max-w-4xl will-change-transform"
+        className="relative z-10 flex flex-col items-start pt-[10vh] md:pt-[14vh] px-6 sm:px-10 md:px-16 max-w-4xl will-change-transform"
       >
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, y: 14 }}
@@ -210,8 +237,8 @@ export function ScrolltideHero() {
         </motion.div>
       </div>
 
-      {/* Bottom bar: socials left, subtle persona switcher right */}
-      <div className="relative z-10 w-full px-6 sm:px-10 md:px-16 pb-8 pt-12 flex flex-wrap items-center justify-between gap-4">
+      {/* Bottom bar: socials left */}
+      <div className="relative z-10 w-full px-6 sm:px-10 md:px-16 pb-8 pt-12 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
           {socials.map((s) => {
             const Icon = s.icon;
@@ -226,30 +253,6 @@ export function ScrolltideHero() {
               >
                 <Icon />
               </a>
-            );
-          })}
-        </div>
-
-        <div
-          className="inline-flex items-center gap-1 p-1 rounded-full bg-white/[0.06] border border-white/[0.12] backdrop-blur-md"
-          role="group"
-          aria-label="Viewer mode"
-        >
-          {(Object.keys(personas) as Persona[]).map((key) => {
-            const active = persona === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setPersona(key)}
-                className={`px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider transition-colors ${
-                  active
-                    ? "bg-white text-[#04050a] font-semibold"
-                    : "text-white/65 hover:text-white"
-                }`}
-              >
-                {key}
-              </button>
             );
           })}
         </div>
