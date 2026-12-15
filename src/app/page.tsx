@@ -20,8 +20,8 @@ import { Outro } from "@/components/sections/Outro";
 import { DistortionCanvas } from "@/components/primitives/DistortionCanvas";
 
 export default function Home() {
-  const [gatePassed, setGatePassed] = useState(false);
-  const [introPassed, setIntroPassed] = useState(false);
+  const [gatePassed, setGatePassed] = useState(true);
+  const [introPassed, setIntroPassed] = useState(true);
   const { theme, reducedMotion, persona } = useApp();
 
   useEffect(() => {
