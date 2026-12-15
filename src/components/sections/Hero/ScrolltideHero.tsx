@@ -485,7 +485,7 @@ export function ScrolltideHero() {
       </div>
 
       {/* Bottom Bar: Social Links Left (keeps bottom-center Nav clear & video unobstructed) */}
-      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-6 sm:px-10 md:px-16 pb-20 md:pb-9 flex items-center justify-between">
+      <div className="relative z-10 w-full max-w-[1440px] mx-auto px-6 sm:px-10 md:px-16 pb-24 md:pb-9 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           {socials.map((s) => {
             const Icon = s.icon;
