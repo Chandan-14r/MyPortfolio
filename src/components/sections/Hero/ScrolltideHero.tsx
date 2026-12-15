@@ -36,6 +36,12 @@ const navLinks = [
 ];
 
 const coreStack = ["Next.js", "TypeScript", "Python", "Gemini API", "TensorFlow", "Docker", "GCP"];
+const shortProjectLabels: Record<string, string> = {
+  "inheritance-os": "Inheritance",
+  investisync: "InvestiSync",
+  "nova-agent": "Nova Agent",
+  carecompanion: "CareGuard",
+};
 
 export function ScrolltideHero() {
   const { persona, setPersona, reducedMotion } = useApp();
@@ -162,7 +168,7 @@ export function ScrolltideHero() {
       />
 
       {/* Top Editorial Header */}
-      <header className="relative z-20 w-full max-w-[1380px] mx-auto px-6 sm:px-10 md:px-14 pt-6 flex items-center justify-between gap-4">
+      <header className="relative z-20 w-full max-w-[1380px] mx-auto px-6 sm:px-10 md:px-14 pr-16 md:pr-14 pt-6 flex items-center justify-between gap-4">
         <a href="#hero" className="inline-flex items-center gap-3 group">
           <span className="w-9 h-9 rounded-xl bg-white text-[#05060d] font-mono font-bold text-xs flex items-center justify-center tracking-wider transition-transform duration-200 group-hover:scale-105">
             CR
@@ -223,7 +229,7 @@ export function ScrolltideHero() {
             rel="noopener noreferrer"
             whileHover={reducedMotion ? undefined : { scale: 1.03 }}
             whileTap={reducedMotion ? undefined : { scale: 0.97 }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-[#05060d] text-xs sm:text-sm font-semibold shadow-lg transition-colors hover:bg-indigo-50"
+            className="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-[#05060d] text-xs sm:text-sm font-semibold shadow-lg transition-colors hover:bg-indigo-50"
           >
             <FileText className="w-3.5 h-3.5" />
             <span>Resume</span>
@@ -305,6 +311,18 @@ export function ScrolltideHero() {
               Get in Touch
             </motion.a>
 
+            <motion.a
+              href={personalInfo.resume}
+              target="_blank"
+              rel="noopener noreferrer"
+              whileHover={reducedMotion ? undefined : { scale: 1.03 }}
+              whileTap={reducedMotion ? undefined : { scale: 0.97 }}
+              className="md:hidden inline-flex items-center gap-1.5 px-4 py-3 rounded-full bg-white/[0.06] border border-white/[0.16] text-white text-sm font-medium backdrop-blur-md transition-colors hover:bg-white/[0.12]"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>Resume</span>
+            </motion.a>
+
             <div className="flex items-center gap-2 ml-1">
               {socials.map((s) => {
                 const Icon = s.icon;
@@ -329,12 +347,12 @@ export function ScrolltideHero() {
             initial={reducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.44, ease: easeOutCurve }}
-            className="mt-8 flex flex-wrap gap-3.5"
+            className="mt-8 w-full sm:w-auto grid grid-cols-2 sm:flex gap-3 sm:gap-3.5"
           >
             {heroStats.map((st, idx) => (
               <li
                 key={st.label}
-                className="relative flex flex-col justify-between w-[180px] sm:w-[196px] min-h-[112px] p-4 rounded-2xl border border-white/[0.12] backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.09)]"
+                className="relative flex flex-col justify-between w-full sm:w-[196px] min-h-[112px] p-4 rounded-2xl border border-white/[0.12] backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.09)]"
                 style={{
                   background:
                     idx === 1
@@ -447,7 +465,7 @@ export function ScrolltideHero() {
             </div>
 
             {/* Project Selector Tabs */}
-            <div className="mt-4 pt-3.5 border-t border-white/[0.08] grid grid-cols-4 gap-1.5">
+            <div className="mt-4 pt-3.5 border-t border-white/[0.08] grid grid-cols-2 sm:grid-cols-4 gap-1.5">
               {projects.map((p, idx) => {
                 const isSelected = idx === activeIdx;
                 return (
@@ -455,14 +473,16 @@ export function ScrolltideHero() {
                     key={p.id}
                     type="button"
                     onClick={() => setActiveIdx(idx)}
-                    className={`px-2 py-2 rounded-xl text-left transition-colors ${
+                    className={`px-2.5 py-2 rounded-xl text-left transition-colors ${
                       isSelected
                         ? "bg-white/[0.12] border border-white/25 text-white"
                         : "bg-white/[0.02] border border-transparent text-white/50 hover:text-white/80 hover:bg-white/[0.06]"
                     }`}
                   >
                     <div className="font-mono text-[10px] opacity-70">0{idx + 1}</div>
-                    <div className="text-[11px] font-medium truncate mt-0.5">{p.title.split(" ")[0]}</div>
+                    <div className="text-[11px] font-medium truncate mt-0.5">
+                      {shortProjectLabels[p.id] || p.title.split(" ")[0]}
+                    </div>
                   </button>
                 );
               })}

@@ -2,7 +2,6 @@
 
 import { useApp } from "@/providers/AppProvider";
 import { ThemeSwitcher } from "./ThemeSwitcher";
-import { cn } from "@/lib/cn";
 import { personas } from "@/lib/persona-config";
 
 export function Nav() {
@@ -10,19 +9,21 @@ export function Nav() {
   const config = personas[persona];
 
   return (
-    <nav className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 p-2 rounded-pill bg-surface/80 backdrop-blur-md border border-border">
-      <div className="hidden md:flex items-center px-4">
-        <span className="text-xs font-mono text-muted uppercase tracking-widest">{config.id}</span>
+    <nav className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-1.5rem)] flex items-center gap-2 p-1.5 sm:p-2 rounded-pill bg-[#0b0e1a]/85 backdrop-blur-md border border-white/15 shadow-lg">
+      <div className="flex items-center px-3 sm:px-4">
+        <span className="text-[11px] sm:text-xs font-mono text-white/75 uppercase tracking-widest">
+          {config.id}
+        </span>
       </div>
-      
-      <div className="w-[1px] h-4 bg-border hidden md:block" />
-      
-      <ul className="flex items-center gap-1 px-2">
+
+      <div className="hidden md:block w-[1px] h-4 bg-white/15" />
+
+      <ul className="hidden md:flex items-center gap-1 px-2">
         {config.sectionOrder.slice(0, 4).map((section) => (
           <li key={section}>
-            <a 
-              href={`#${section}`} 
-              className="text-sm font-medium px-3 py-1.5 rounded-pill text-muted hover:text-fg hover:bg-bg/50 transition-colors capitalize"
+            <a
+              href={`#${section}`}
+              className="text-sm font-medium px-3 py-1.5 rounded-pill text-white/70 hover:text-white hover:bg-white/10 transition-colors capitalize"
             >
               {section}
             </a>
@@ -30,8 +31,8 @@ export function Nav() {
         ))}
       </ul>
 
-      <div className="w-[1px] h-4 bg-border" />
-      
+      <div className="w-[1px] h-4 bg-white/15" />
+
       <ThemeSwitcher />
     </nav>
   );
