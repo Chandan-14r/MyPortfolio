@@ -46,12 +46,12 @@ const personaHeroMap: Record<Persona, PersonaHeroData> = {
   recruiter: {
     videoSrc: "/hero-recruiter.mp4",
     objectPosition: "center center",
-    ambientGlow: "radial-gradient(ellipse at 50% 30%, rgba(14, 116, 144, 0.22) 0%, transparent 68%)",
+    ambientGlow: "radial-gradient(ellipse at 50% 30%, rgba(20, 184, 166, 0.22) 0%, transparent 68%)",
     scrimGradient:
-      "linear-gradient(95deg, rgba(4,6,12,0.82) 0%, rgba(4,6,12,0.48) 40%, rgba(4,6,12,0.12) 72%, rgba(4,6,12,0.25) 100%)",
+      "linear-gradient(95deg, rgba(5,9,14,0.88) 0%, rgba(5,9,14,0.58) 44%, rgba(5,9,14,0.22) 76%, rgba(5,9,14,0.36) 100%)",
     eyebrowTag: "Open to Full-Stack & AI Roles · B.E. CS (8.9 CGPA)",
-    accentDotClass: "bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.9)]",
-    accentTextClass: "text-cyan-300",
+    accentDotClass: "bg-teal-400 shadow-[0_0_10px_rgba(45,212,191,0.9)]",
+    accentTextClass: "text-teal-300",
     lines: ["Production", "Full-Stack"],
     italicWord: "Impact",
     bio: "Computer Science engineer shipping end-to-end AI web platforms—cutting estate workflows by 60% and hitting 94% model accuracy in production.",
