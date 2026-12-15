@@ -10,20 +10,20 @@ export interface PersonaConfig {
 export const personas: Record<Persona, PersonaConfig> = {
   recruiter: {
     id: "recruiter",
-    primaryCta: { label: "Download Resume", href: "/resume" }, // TODO(me): link to real resume URL if different
-    sectionOrder: ["hero", "about", "experience", "work", "skills", "contact"],
+    primaryCta: { label: "View Resume", href: "https://drive.google.com/file/d/1C0AXZjoedxjKL8jWuqTtMwphozU3iiW0/view?usp=sharing" },
+    sectionOrder: ["hero", "about", "journey", "work", "skills", "services", "contact"],
     emphasis: "Resume, roles and impact",
   },
   developer: {
     id: "developer",
-    primaryCta: { label: "View GitHub", href: "https://github.com/Chandan-14r" },
-    sectionOrder: ["hero", "work", "skills", "services", "experience", "contact"],
+    primaryCta: { label: "Explore GitHub", href: "https://github.com/Chandan-14r" },
+    sectionOrder: ["hero", "work", "skills", "services", "journey", "about", "contact"],
     emphasis: "Projects, stack and GitHub",
   },
   explorer: {
     id: "explorer",
-    primaryCta: { label: "Play Intro", href: "#intro" },
-    sectionOrder: ["hero", "services", "skills", "work", "journey", "about", "contact", "outro"],
+    primaryCta: { label: "Explore Work", href: "#work" },
+    sectionOrder: ["hero", "services", "work", "skills", "journey", "about", "contact"],
     emphasis: "The full story",
   },
 };

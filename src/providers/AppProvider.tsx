@@ -89,9 +89,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         isTouch,
       }}
     >
-      <div style={{ visibility: !mounted ? "hidden" : "visible", display: "contents" }}>
-        {children}
-      </div>
+      {children}
     </AppContext.Provider>
   );
 }

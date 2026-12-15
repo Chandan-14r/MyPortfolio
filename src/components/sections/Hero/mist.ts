@@ -49,28 +49,28 @@ void main() {
   float asp = uRes.x / uRes.y;
   vec2 p = toP(uv, asp);
   vec2 m = toP(uMouse, asp);
-  float t = uTime * 0.16;
+  float t = uTime * 0.42;
 
   vec2 warp = vec2(
-    noise(p * 0.9 + vec2(t * 0.3, 0.0)),
-    noise(p * 0.9 + vec2(4.3, -t * 0.25))
+    noise(p * 0.95 + vec2(t * 0.38, 0.0)),
+    noise(p * 0.95 + vec2(4.3, -t * 0.32))
   ) - 0.5;
   vec2 dm = p - m;
-  p += warp * 0.45;
-  p -= uDrag * vec2(asp, 1.0) * exp(-dot(dm, dm) * 3.0) * 0.55;
+  p += warp * 0.52;
+  p -= uDrag * vec2(asp, 1.0) * exp(-dot(dm, dm) * 2.6) * 0.7;
 
-  // Deep obsidian-ink ground with rich cobalt, violet, teal, and ember pools
-  vec3 acc = vec3(0.02, 0.024, 0.05) * 0.95;
-  float wsum = 0.95;
-  pool(p, asp, t, vec2(0.28, 0.78), vec2(0.10, 0.06), vec2(0.50, 0.70), 0.0, 0.42, vec3(0.24, 0.28, 0.78), 1.1, acc, wsum);
-  pool(p, asp, t, vec2(0.84, 0.76), vec2(0.06, 0.08), vec2(0.60, 0.40), 2.1, 0.34, vec3(0.88, 0.32, 0.14), 0.95, acc, wsum);
-  pool(p, asp, t, vec2(0.80, 0.22), vec2(0.08, 0.07), vec2(0.45, 0.65), 4.0, 0.36, vec3(0.08, 0.58, 0.52), 1.05, acc, wsum);
-  pool(p, asp, t, vec2(0.52, 0.20), vec2(0.10, 0.06), vec2(0.35, 0.50), 1.2, 0.38, vec3(0.36, 0.18, 0.76), 0.85, acc, wsum);
-  pool(p, asp, t, vec2(0.10, 0.14), vec2(0.05, 0.06), vec2(0.40, 0.30), 3.3, 0.42, vec3(0.015, 0.018, 0.04), 2.4, acc, wsum);
+  // Deep obsidian ground with vibrant moving cobalt, violet, emerald, and ember light pools
+  vec3 acc = vec3(0.024, 0.028, 0.065) * 0.85;
+  float wsum = 0.85;
+  pool(p, asp, t, vec2(0.28, 0.78), vec2(0.14, 0.09), vec2(0.65, 0.85), 0.0, 0.44, vec3(0.32, 0.38, 0.96), 1.35, acc, wsum);
+  pool(p, asp, t, vec2(0.84, 0.72), vec2(0.10, 0.11), vec2(0.75, 0.52), 2.1, 0.36, vec3(0.95, 0.36, 0.16), 1.15, acc, wsum);
+  pool(p, asp, t, vec2(0.78, 0.24), vec2(0.11, 0.09), vec2(0.55, 0.78), 4.0, 0.38, vec3(0.08, 0.72, 0.62), 1.25, acc, wsum);
+  pool(p, asp, t, vec2(0.48, 0.22), vec2(0.12, 0.08), vec2(0.45, 0.62), 1.2, 0.40, vec3(0.46, 0.22, 0.90), 1.10, acc, wsum);
+  pool(p, asp, t, vec2(0.10, 0.14), vec2(0.06, 0.07), vec2(0.45, 0.35), 3.3, 0.42, vec3(0.015, 0.018, 0.045), 2.1, acc, wsum);
   vec3 col = acc / wsum;
 
   vec2 dp = p - m;
-  col = mix(col, vec3(0.75, 0.85, 1.0), exp(-dot(dp, dp) / 0.045) * uHover * 0.22);
+  col = mix(col, vec3(0.82, 0.90, 1.0), exp(-dot(dp, dp) / 0.055) * uHover * 0.34);
   col *= mix(0.55, 1.0, 1.0 - smoothstep(0.28, 1.05, length((uv - vec2(0.55, 0.5)) * vec2(1.0, 1.2))));
   col = mix(vec3(0.018, 0.02, 0.035), col, uIntro);
   col += (hash(gl_FragCoord.xy + floor(uTime * 24.0) * 7.0) - 0.5) * (3.0 / 255.0);

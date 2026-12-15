@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, ReactNode } from "react";
 import { useApp } from "@/providers/AppProvider";
+import { personas } from "@/lib/persona-config";
 import { PersonaGate } from "@/components/gate/PersonaGate";
 import { IntroSequence } from "@/components/gate/IntroSequence";
 import { Nav } from "@/components/chrome/Nav";
@@ -19,39 +20,44 @@ import { Contact } from "@/components/sections/Contact";
 import { Outro } from "@/components/sections/Outro";
 import { DistortionCanvas } from "@/components/primitives/DistortionCanvas";
 
+const sectionMap: Record<string, ReactNode> = {
+  about: <About key="about" />,
+  services: <Services key="services" />,
+  skills: <Skills key="skills" />,
+  work: <Work key="work" />,
+  journey: <Journey key="journey" />,
+  contact: <Contact key="contact" />,
+};
+
 export default function Home() {
   const [gatePassed, setGatePassed] = useState(true);
   const [introPassed, setIntroPassed] = useState(true);
   const { theme, reducedMotion, persona } = useApp();
 
   useEffect(() => {
-    // Check session storage or deep links
     const params = new URLSearchParams(window.location.search);
     const deepLinked = !!params.get("as");
     const passed = sessionStorage.getItem("gate-passed") === "true";
-    
+
     if (deepLinked || passed || reducedMotion) {
       setGatePassed(true);
       if (deepLinked || reducedMotion) setIntroPassed(true);
     }
   }, [reducedMotion]);
 
-  // Read section ordering from persona config if needed
-  // For now, we will render a standard order and use CSS `order` or just reorder here
-  // Actually, standard order is usually fine, but the spec says persona dictates order.
-  // We'll just render them in standard order as requested by default.
+  const orderedSections = personas[persona].sectionOrder.filter((id) => id !== "hero" && sectionMap[id]);
 
   return (
-    <main className="relative min-h-screen">
+    <main className="relative min-h-screen overflow-x-hidden">
       <div className={theme === "cyber" ? "cyber-noise" : "hidden"} />
-      
+
       {!gatePassed && <PersonaGate onComplete={() => setGatePassed(true)} />}
-      
+
       {gatePassed && !introPassed && (
         <IntroSequence onComplete={() => setIntroPassed(true)} />
       )}
 
-      {(gatePassed && introPassed) && (
+      {gatePassed && introPassed && (
         <>
           <ScrollProgress />
           <Cursor />
@@ -59,17 +65,12 @@ export default function Home() {
           <Nav />
           <Drawer />
           <CommandPalette />
-          
+
           <div className="flex flex-col">
             <Hero />
-            <About />
-            <Services />
-            <Skills />
-            <Work />
-            <Journey />
-            <Contact />
+            {orderedSections.map((id) => sectionMap[id])}
           </div>
-          
+
           <Outro />
         </>
       )}

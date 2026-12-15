@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, ArrowUpRight, FileText, Mail, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, FileText, Mail, Sparkles } from "lucide-react";
 import { useApp } from "@/providers/AppProvider";
-import { personalInfo, projects, stats } from "@/lib/portfolio-data";
+import { personalInfo, projects } from "@/lib/portfolio-data";
 import { personas } from "@/lib/persona-config";
 import { Persona } from "@/lib/theme";
 import { Mist } from "./mist";
@@ -27,15 +27,8 @@ function LinkedInIcon() {
   );
 }
 
-const navLinks = [
-  { label: "About", href: "#about" },
-  { label: "Services", href: "#services" },
-  { label: "Skills", href: "#skills" },
-  { label: "Work", href: "#work" },
-  { label: "Contact", href: "#contact" },
-];
+const coreStack = ["Next.js", "TypeScript", "Python", "Gemini API", "TensorFlow", "Docker", "GCP", "MongoDB"];
 
-const coreStack = ["Next.js", "TypeScript", "Python", "Gemini API", "TensorFlow", "Docker", "GCP"];
 const shortProjectLabels: Record<string, string> = {
   "inheritance-os": "Inheritance",
   investisync: "InvestiSync",
@@ -43,16 +36,133 @@ const shortProjectLabels: Record<string, string> = {
   carecompanion: "CareGuard",
 };
 
+interface PersonaHeroData {
+  eyebrowTag: string;
+  accentDotClass: string;
+  accentTextClass: string;
+  cardTint: string;
+  lines: [string, string, string];
+  italicWord: string;
+  bio: string;
+  primaryCta: { label: string; href: string; external?: boolean };
+  secondaryCta: { label: string; href: string };
+  stats: { value: number; suffix: string; decimals: number; label: string }[];
+  defaultProjectIdx: number;
+  badgeText: string;
+}
+
+const personaHeroMap: Record<Persona, PersonaHeroData> = {
+  recruiter: {
+    eyebrowTag: "Open to Full-Stack & AI Roles · B.E. CS (8.9 CGPA)",
+    accentDotClass: "bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.9)]",
+    accentTextClass: "text-emerald-300",
+    cardTint: "linear-gradient(150deg, rgba(16,185,129,0.22), rgba(15,23,42,0.7))",
+    lines: ["Production", "Full-Stack", "Real"],
+    italicWord: "Impact",
+    bio: "B.E. Computer Science engineer shipping end-to-end AI web platforms—cutting estate workflows by 60% and hitting 94% model accuracy in production.",
+    primaryCta: { label: "View Resume", href: personalInfo.resume, external: true },
+    secondaryCta: { label: "See Experience", href: "#journey" },
+    stats: [
+      { value: 8.9, suffix: "/10", decimals: 1, label: "B.E. CS CGPA" },
+      { value: 60, suffix: "%", decimals: 0, label: "Faster Workflows" },
+    ],
+    defaultProjectIdx: 0,
+    badgeText: "Hiring Ready",
+  },
+  developer: {
+    eyebrowTag: "TypeScript · Python · Gemini API · Docker · GCP",
+    accentDotClass: "bg-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.9)]",
+    accentTextClass: "text-cyan-300",
+    cardTint: "linear-gradient(150deg, rgba(6,182,212,0.22), rgba(15,23,42,0.7))",
+    lines: ["Systems", "Engineered", "For"],
+    italicWord: "Scale",
+    bio: "Building MERN & Python microservices with compound MongoDB indexing (-25% latency), Gemini NLP pipelines, and containerized Cloud Run CI/CD.",
+    primaryCta: { label: "Explore GitHub", href: personalInfo.github, external: true },
+    secondaryCta: { label: "Inspect Stack", href: "#skills" },
+    stats: [
+      { value: 200, suffix: "+", decimals: 0, label: "LeetCode Solved" },
+      { value: 10, suffix: "k+", decimals: 0, label: "Articles / Day" },
+    ],
+    defaultProjectIdx: 1,
+    badgeText: "System Architecture",
+  },
+  explorer: {
+    eyebrowTag: "Bengaluru · Interactive AI & Web Studio",
+    accentDotClass: "bg-indigo-400 shadow-[0_0_12px_rgba(129,140,248,0.9)]",
+    accentTextClass: "text-indigo-300",
+    cardTint: "linear-gradient(150deg, rgba(99,102,241,0.28), rgba(15,23,42,0.7))",
+    lines: ["Engineering", "AI Systems", "Built to"],
+    italicWord: "Ship",
+    bio: personalInfo.bioMedium,
+    primaryCta: { label: "Explore Work", href: "#work" },
+    secondaryCta: { label: "Get in Touch", href: "#contact" },
+    stats: [
+      { value: 500, suffix: "+", decimals: 0, label: "Active Users" },
+      { value: 94, suffix: "%", decimals: 0, label: "AI Fall Accuracy" },
+    ],
+    defaultProjectIdx: 2,
+    badgeText: "Shipped Builds",
+  },
+};
+
+function AnimatedStatNumber({
+  value,
+  decimals,
+  suffix,
+  reducedMotion,
+}: {
+  value: number;
+  decimals: number;
+  suffix: string;
+  reducedMotion: boolean;
+}) {
+  const [display, setDisplay] = useState(value);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      setDisplay(value);
+      return;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const duration = 650;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplay(value * eased);
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, reducedMotion]);
+
+  return (
+    <span>
+      {display.toFixed(decimals)}
+      {suffix}
+    </span>
+  );
+}
+
 export function ScrolltideHero() {
   const { persona, setPersona, reducedMotion } = useApp();
   const [time, setTime] = useState("");
   const [activeIdx, setActiveIdx] = useState(0);
+  const [isCardHovered, setIsCardHovered] = useState(false);
 
   const heroRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mistRef = useRef<Mist | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const cardTiltRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
+
+  const activeConfig = personas[persona];
+  const heroData = personaHeroMap[persona];
+
+  useEffect(() => {
+    setActiveIdx(heroData.defaultProjectIdx);
+  }, [heroData.defaultProjectIdx]);
 
   useEffect(() => {
     const updateTime = () => {
@@ -70,7 +180,6 @@ export function ScrolltideHero() {
     return () => clearInterval(timer);
   }, []);
 
-  // WebGL2 drifting mesh gradient
   useEffect(() => {
     if (!canvasRef.current) return;
     const mist = new Mist(canvasRef.current, reducedMotion);
@@ -81,16 +190,14 @@ export function ScrolltideHero() {
     };
   }, [reducedMotion]);
 
-  // Subtle auto-advance on showcase when user isn't hovering
   useEffect(() => {
-    if (reducedMotion) return;
+    if (reducedMotion || isCardHovered) return;
     const id = setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % projects.length);
-    }, 5500);
+    }, 5000);
     return () => clearInterval(id);
-  }, [reducedMotion]);
+  }, [reducedMotion, isCardHovered]);
 
-  // Scroll-driven GPU parallax into #about
   useEffect(() => {
     if (reducedMotion) return;
     let rafId = 0;
@@ -120,9 +227,23 @@ export function ScrolltideHero() {
     };
   }, [reducedMotion]);
 
-  const activePersona = personas[persona];
+  const handleCardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reducedMotion || !cardTiltRef.current) return;
+    const r = cardTiltRef.current.getBoundingClientRect();
+    const nx = (e.clientX - r.left) / r.width - 0.5;
+    const ny = (e.clientY - r.top) / r.height - 0.5;
+    cardTiltRef.current.style.transform = `perspective(1000px) rotateY(${nx * 7}deg) rotateX(${ny * -7}deg) translate3d(0, -2px, 0)`;
+  };
+
+  const handleCardPointerLeave = () => {
+    setIsCardHovered(false);
+    if (cardTiltRef.current) {
+      cardTiltRef.current.style.transform = "perspective(1000px) rotateY(0deg) rotateX(0deg) translate3d(0, 0, 0)";
+    }
+  };
+
   const featured = projects[activeIdx] || projects[0];
-  const heroStats = stats.slice(0, 2);
+  const navLinks = activeConfig.sectionOrder.filter((s) => s !== "hero").slice(0, 5);
 
   const socials = [
     { label: "GitHub", href: personalInfo.github, icon: GitHubIcon },
@@ -138,23 +259,50 @@ export function ScrolltideHero() {
       onPointerLeave={(e) => mistRef.current?.setPointer(e.clientX, e.clientY, false)}
       className="relative w-full min-h-[100svh] overflow-hidden bg-[#05060d] text-white flex flex-col justify-between"
     >
+      <style jsx>{`
+        @keyframes stack-marquee {
+          from { transform: translateX(0); }
+          to { transform: translateX(-50%); }
+        }
+        @keyframes scroll-bob {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(4px); }
+        }
+        .stack-track {
+          display: flex;
+          width: max-content;
+          animation: stack-marquee 22s linear infinite;
+        }
+        .stack-track:hover {
+          animation-play-state: paused;
+        }
+        .scroll-bob {
+          animation: scroll-bob 2.2s ease-in-out infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .stack-track, .scroll-bob {
+            animation: none;
+          }
+        }
+      `}</style>
+
       {/* WebGL2 Drifting Mesh Canvas + CSS fallback */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "radial-gradient(circle at 22% 20%, rgba(79,70,229,0.22), transparent 50%), radial-gradient(circle at 82% 70%, rgba(16,185,129,0.14), transparent 52%), #05060d",
+            "radial-gradient(circle at 22% 20%, rgba(79,70,229,0.26), transparent 50%), radial-gradient(circle at 82% 70%, rgba(16,185,129,0.18), transparent 52%), #05060d",
         }}
       >
         <canvas
           ref={canvasRef}
           aria-hidden="true"
           className="absolute -inset-12 w-[calc(100%+6rem)] h-[calc(100%+6rem)] pointer-events-none"
-          style={{ filter: "blur(36px) saturate(1.18)" }}
+          style={{ filter: "blur(32px) saturate(1.22)" }}
         />
       </div>
 
-      {/* Architectural vertical hairlines + bottom apron into #about */}
+      {/* Architectural vertical hairlines + bottom apron */}
       <div className="absolute inset-0 pointer-events-none flex justify-between px-[28%] opacity-40">
         <span className="w-px h-full bg-white/[0.06]" />
         <span className="w-px h-full bg-white/[0.06]" />
@@ -163,7 +311,7 @@ export function ScrolltideHero() {
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "linear-gradient(180deg, rgba(5,6,13,0.45) 0%, transparent 22%, transparent 72%, var(--bg) 100%)",
+            "linear-gradient(180deg, rgba(5,6,13,0.45) 0%, transparent 22%, transparent 74%, var(--bg) 100%)",
         }}
       />
 
@@ -181,27 +329,27 @@ export function ScrolltideHero() {
           </div>
         </a>
 
-        {/* Centered Pill Navigation (Desktop) */}
+        {/* Centered Pill Navigation reflecting active persona section order */}
         <nav
           aria-label="Primary sections"
           className="hidden lg:flex items-center gap-1 p-1.5 rounded-xl bg-white/[0.04] border border-white/[0.10] backdrop-blur-md"
         >
-          {navLinks.map((link) => (
+          {navLinks.map((section) => (
             <a
-              key={link.label}
-              href={link.href}
-              className="px-3.5 py-1.5 rounded-lg text-[13px] font-medium text-white/75 hover:text-white hover:bg-white/[0.08] transition-colors"
+              key={section}
+              href={`#${section}`}
+              className="px-3.5 py-1.5 rounded-lg text-[13px] font-medium text-white/75 hover:text-white hover:bg-white/[0.08] transition-colors capitalize"
             >
-              {link.label}
+              {section}
             </a>
           ))}
         </nav>
 
         <div className="flex items-center gap-2.5">
-          {/* Compact Viewer Mode Switcher */}
+          {/* Animated Persona Switcher with layoutId pill */}
           <div
-            className="hidden sm:inline-flex items-center gap-1 p-1 rounded-full bg-white/[0.05] border border-white/[0.10] backdrop-blur-md"
-            role="group"
+            className="hidden sm:inline-flex items-center gap-0.5 p-1 rounded-full bg-white/[0.06] border border-white/[0.12] backdrop-blur-md"
+            role="tablist"
             aria-label="Viewer mode"
           >
             {(Object.keys(personas) as Persona[]).map((key) => {
@@ -210,14 +358,21 @@ export function ScrolltideHero() {
                 <button
                   key={key}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => setPersona(key)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider transition-colors ${
-                    active
-                      ? "bg-white text-[#05060d] font-semibold"
-                      : "text-white/65 hover:text-white"
+                  className={`relative px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider transition-colors ${
+                    active ? "text-[#05060d] font-semibold" : "text-white/70 hover:text-white"
                   }`}
                 >
-                  {key}
+                  {active && (
+                    <motion.span
+                      layoutId="hero-persona-pill"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-white"
+                    />
+                  )}
+                  <span className="relative z-10">{key}</span>
                 </button>
               );
             })}
@@ -239,152 +394,212 @@ export function ScrolltideHero() {
       </header>
 
       {/* Main Split Editorial Grid */}
-      <div className="relative z-10 w-full max-w-[1380px] mx-auto px-6 sm:px-10 md:px-14 py-10 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-        {/* Left Column: Headline, Actions, Fluxora Stat Cards */}
+      <div className="relative z-10 w-full max-w-[1380px] mx-auto px-6 sm:px-10 md:px-14 py-8 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        {/* Left Column: Animates cleanly whenever persona changes */}
         <div ref={copyRef} className="lg:col-span-7 flex flex-col items-start will-change-transform">
-          <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.05, ease: easeOutCurve }}
-            className="inline-flex items-center gap-2.5 pt-3 border-t border-white/[0.16] text-xs font-mono uppercase tracking-widest text-white/65 tabular-nums"
+          {/* Mobile Persona Switcher */}
+          <div
+            className="sm:hidden mb-4 inline-flex items-center gap-0.5 p-1 rounded-full bg-white/[0.06] border border-white/[0.12] backdrop-blur-md"
+            role="tablist"
+            aria-label="Viewer mode mobile"
           >
-            <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.85)]" />
-            <span>
-              {personalInfo.location.label} · {time || "IST"} · {activePersona.emphasis}
-            </span>
-          </motion.div>
+            {(Object.keys(personas) as Persona[]).map((key) => {
+              const active = persona === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setPersona(key)}
+                  className={`relative px-2.5 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider transition-colors ${
+                    active ? "text-[#05060d] font-semibold" : "text-white/70"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="hero-persona-pill-mobile"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-white"
+                    />
+                  )}
+                  <span className="relative z-10">{key}</span>
+                </button>
+              );
+            })}
+          </div>
 
-          <motion.h1
-            initial={reducedMotion ? false : { opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, delay: 0.14, ease: easeOutCurve }}
-            className="mt-5 font-sans font-semibold text-white tracking-[-0.035em] leading-[0.94]"
-            style={{ fontSize: "clamp(2.75rem, 5.9vw, 5.35rem)" }}
-          >
-            Engineering
-            <br />
-            AI Systems
-            <br />
-            Built to{" "}
-            <em
-              className="font-normal italic text-indigo-300"
-              style={{ fontFamily: "var(--font-serif-italic), Georgia, serif", letterSpacing: "-0.01em" }}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={persona}
+              initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reducedMotion ? undefined : { opacity: 0, y: -10 }}
+              transition={{ duration: 0.34, ease: easeOutCurve }}
+              className="w-full flex flex-col items-start"
             >
-              Ship
-            </em>
-          </motion.h1>
+              <div className="inline-flex items-center gap-2.5 pt-3 border-t border-white/[0.16] text-xs font-mono uppercase tracking-widest text-white/70 tabular-nums">
+                <span className="relative flex h-2.5 w-2.5 items-center justify-center">
+                  <span className={`absolute inline-flex h-full w-full rounded-full opacity-70 animate-ping ${heroData.accentDotClass}`} />
+                  <span className={`relative inline-flex rounded-full h-2 w-2 ${heroData.accentDotClass}`} />
+                </span>
+                <span>
+                  {heroData.eyebrowTag} · {time || "IST"}
+                </span>
+              </div>
 
-          <motion.p
-            initial={reducedMotion ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, delay: 0.24, ease: easeOutCurve }}
-            className="mt-5 text-[15px] md:text-base leading-relaxed text-white/70 max-w-md"
-          >
-            {personalInfo.bioMedium}
-          </motion.p>
-
-          {/* Primary CTA + Socials */}
-          <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, delay: 0.34, ease: easeOutCurve }}
-            className="mt-7 flex flex-wrap items-center gap-3.5"
-          >
-            <motion.a
-              href="#work"
-              whileHover={reducedMotion ? undefined : { scale: 1.03 }}
-              whileTap={reducedMotion ? undefined : { scale: 0.97 }}
-              className="inline-flex items-center gap-3 pl-5 pr-2 py-2 rounded-full bg-white text-[#05060d] text-sm font-semibold shadow-[0_10px_28px_rgba(255,255,255,0.14)] transition-colors hover:bg-indigo-50"
-            >
-              <span>Explore Work</span>
-              <span className="w-8 h-8 rounded-full bg-[#05060d] text-white flex items-center justify-center">
-                <ArrowRight className="w-4 h-4" />
-              </span>
-            </motion.a>
-
-            <motion.a
-              href="#contact"
-              whileHover={reducedMotion ? undefined : { scale: 1.03 }}
-              whileTap={reducedMotion ? undefined : { scale: 0.97 }}
-              className="inline-flex items-center px-5 py-3 rounded-full bg-white/[0.06] border border-white/[0.16] text-white text-sm font-medium backdrop-blur-md transition-colors hover:bg-white/[0.12]"
-            >
-              Get in Touch
-            </motion.a>
-
-            <motion.a
-              href={personalInfo.resume}
-              target="_blank"
-              rel="noopener noreferrer"
-              whileHover={reducedMotion ? undefined : { scale: 1.03 }}
-              whileTap={reducedMotion ? undefined : { scale: 0.97 }}
-              className="md:hidden inline-flex items-center gap-1.5 px-4 py-3 rounded-full bg-white/[0.06] border border-white/[0.16] text-white text-sm font-medium backdrop-blur-md transition-colors hover:bg-white/[0.12]"
-            >
-              <FileText className="w-3.5 h-3.5" />
-              <span>Resume</span>
-            </motion.a>
-
-            <div className="flex items-center gap-2 ml-1">
-              {socials.map((s) => {
-                const Icon = s.icon;
-                return (
-                  <a
-                    key={s.label}
-                    href={s.href}
-                    target={s.href.startsWith("http") ? "_blank" : undefined}
-                    rel={s.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                    aria-label={s.label}
-                    className="w-10 h-10 rounded-full border border-white/15 bg-white/[0.04] flex items-center justify-center text-white/75 hover:text-white hover:border-white/35 transition-colors"
-                  >
-                    <Icon />
-                  </a>
-                );
-              })}
-            </div>
-          </motion.div>
-
-          {/* Fluxora-style Glass Stat Cards */}
-          <motion.ul
-            initial={reducedMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, delay: 0.44, ease: easeOutCurve }}
-            className="mt-8 w-full sm:w-auto grid grid-cols-2 sm:flex gap-3 sm:gap-3.5"
-          >
-            {heroStats.map((st, idx) => (
-              <li
-                key={st.label}
-                className="relative flex flex-col justify-between w-full sm:w-[196px] min-h-[112px] p-4 rounded-2xl border border-white/[0.12] backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.09)]"
-                style={{
-                  background:
-                    idx === 1
-                      ? "linear-gradient(150deg, rgba(79,70,229,0.28), rgba(15,23,42,0.65))"
-                      : "rgba(255,255,255,0.04)",
-                }}
+              <h1
+                className="mt-5 font-sans font-semibold text-white tracking-[-0.035em] leading-[0.94]"
+                style={{ fontSize: "clamp(2.7rem, 5.8vw, 5.25rem)" }}
               >
-                <span className="absolute top-3.5 right-4 text-sm text-white/40" aria-hidden="true">
-                  *
+                <span className="block overflow-hidden">
+                  <motion.span
+                    className="block"
+                    initial={reducedMotion ? false : { y: "100%" }}
+                    animate={{ y: 0 }}
+                    transition={{ duration: 0.55, delay: 0.02, ease: easeOutCurve }}
+                  >
+                    {heroData.lines[0]}
+                  </motion.span>
                 </span>
-                <span className="text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums text-white">
-                  {st.value}
-                  {st.suffix}
+                <span className="block overflow-hidden">
+                  <motion.span
+                    className="block"
+                    initial={reducedMotion ? false : { y: "100%" }}
+                    animate={{ y: 0 }}
+                    transition={{ duration: 0.55, delay: 0.09, ease: easeOutCurve }}
+                  >
+                    {heroData.lines[1]}
+                  </motion.span>
                 </span>
-                <span className="text-xs text-white/60 font-mono uppercase tracking-wider">
-                  {st.label}
+                <span className="block overflow-hidden">
+                  <motion.span
+                    className="block"
+                    initial={reducedMotion ? false : { y: "100%" }}
+                    animate={{ y: 0 }}
+                    transition={{ duration: 0.55, delay: 0.16, ease: easeOutCurve }}
+                  >
+                    {heroData.lines[2]}{" "}
+                    <em
+                      className={`font-normal italic ${heroData.accentTextClass}`}
+                      style={{ fontFamily: "var(--font-serif-italic), Georgia, serif", letterSpacing: "-0.01em" }}
+                    >
+                      {heroData.italicWord}
+                    </em>
+                  </motion.span>
                 </span>
-                <span className="absolute right-4 bottom-5 w-3.5 h-px bg-white/25" aria-hidden="true" />
-              </li>
-            ))}
-          </motion.ul>
+              </h1>
+
+              <p className="mt-5 text-[15px] md:text-base leading-relaxed text-white/75 max-w-md">
+                {heroData.bio}
+              </p>
+
+              {/* Primary CTA + Secondary + Socials */}
+              <div className="mt-7 flex flex-wrap items-center gap-3.5">
+                <motion.a
+                  href={heroData.primaryCta.href}
+                  target={heroData.primaryCta.external ? "_blank" : undefined}
+                  rel={heroData.primaryCta.external ? "noopener noreferrer" : undefined}
+                  whileHover={reducedMotion ? undefined : { scale: 1.03 }}
+                  whileTap={reducedMotion ? undefined : { scale: 0.97 }}
+                  className="inline-flex items-center gap-3 pl-5 pr-2 py-2 rounded-full bg-white text-[#05060d] text-sm font-semibold shadow-[0_10px_28px_rgba(255,255,255,0.14)] transition-colors hover:bg-indigo-50"
+                >
+                  <span>{heroData.primaryCta.label}</span>
+                  <span className="w-8 h-8 rounded-full bg-[#05060d] text-white flex items-center justify-center">
+                    {heroData.primaryCta.external ? (
+                      <ArrowUpRight className="w-4 h-4" />
+                    ) : (
+                      <ArrowRight className="w-4 h-4" />
+                    )}
+                  </span>
+                </motion.a>
+
+                <motion.a
+                  href={heroData.secondaryCta.href}
+                  whileHover={reducedMotion ? undefined : { scale: 1.03 }}
+                  whileTap={reducedMotion ? undefined : { scale: 0.97 }}
+                  className="inline-flex items-center px-5 py-3 rounded-full bg-white/[0.06] border border-white/[0.16] text-white text-sm font-medium backdrop-blur-md transition-colors hover:bg-white/[0.12]"
+                >
+                  {heroData.secondaryCta.label}
+                </motion.a>
+
+                <motion.a
+                  href={personalInfo.resume}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  whileHover={reducedMotion ? undefined : { scale: 1.03 }}
+                  whileTap={reducedMotion ? undefined : { scale: 0.97 }}
+                  className="md:hidden inline-flex items-center gap-1.5 px-4 py-3 rounded-full bg-white/[0.06] border border-white/[0.16] text-white text-sm font-medium backdrop-blur-md transition-colors hover:bg-white/[0.12]"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>Resume</span>
+                </motion.a>
+
+                <div className="flex items-center gap-2 ml-1">
+                  {socials.map((s) => {
+                    const Icon = s.icon;
+                    return (
+                      <motion.a
+                        key={s.label}
+                        href={s.href}
+                        target={s.href.startsWith("http") ? "_blank" : undefined}
+                        rel={s.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                        aria-label={s.label}
+                        whileHover={reducedMotion ? undefined : { scale: 1.08, y: -2 }}
+                        whileTap={reducedMotion ? undefined : { scale: 0.95 }}
+                        className="w-10 h-10 rounded-full border border-white/15 bg-white/[0.04] flex items-center justify-center text-white/75 hover:text-white hover:border-white/35 transition-colors"
+                      >
+                        <Icon />
+                      </motion.a>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Persona-Specific Animated Stat Cards */}
+              <ul className="mt-8 w-full sm:w-auto grid grid-cols-2 sm:flex gap-3 sm:gap-3.5">
+                {heroData.stats.map((st, idx) => (
+                  <motion.li
+                    key={`${persona}-${st.label}`}
+                    whileHover={reducedMotion ? undefined : { y: -3 }}
+                    transition={{ duration: 0.2, ease: easeOutCurve }}
+                    className="relative flex flex-col justify-between w-full sm:w-[196px] min-h-[112px] p-4 rounded-2xl border border-white/[0.12] backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.09)]"
+                    style={{
+                      background: idx === 1 ? heroData.cardTint : "rgba(255,255,255,0.04)",
+                    }}
+                  >
+                    <span className="absolute top-3.5 right-4 text-sm text-white/40" aria-hidden="true">
+                      *
+                    </span>
+                    <span className="text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums text-white">
+                      <AnimatedStatNumber
+                        value={st.value}
+                        decimals={st.decimals}
+                        suffix={st.suffix}
+                        reducedMotion={reducedMotion}
+                      />
+                    </span>
+                    <span className="text-xs text-white/65 font-mono uppercase tracking-wider">
+                      {st.label}
+                    </span>
+                    <span className="absolute right-4 bottom-5 w-3.5 h-px bg-white/25" aria-hidden="true" />
+                  </motion.li>
+                ))}
+              </ul>
+            </motion.div>
+          </AnimatePresence>
         </div>
 
-        {/* Right Column: Interactive Portrait + Flagship Build Spotlight Card */}
-        <motion.div
-          ref={stageRef}
-          initial={reducedMotion ? false : { opacity: 0, y: 20, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.85, delay: 0.22, ease: easeOutCurve }}
-          className="lg:col-span-5 will-change-transform"
-        >
-          <div className="relative rounded-[28px] border border-white/[0.14] bg-[#0b0e1a]/80 backdrop-blur-xl p-5 shadow-[0_28px_70px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)]">
+        {/* Right Column: 3D Tilt Interactive Portrait + Flagship Build Spotlight Card */}
+        <div ref={stageRef} className="lg:col-span-5 will-change-transform">
+          <div
+            ref={cardTiltRef}
+            onPointerEnter={() => setIsCardHovered(true)}
+            onPointerMove={handleCardPointerMove}
+            onPointerLeave={handleCardPointerLeave}
+            style={{ transition: "transform 220ms cubic-bezier(0.16, 1, 0.3, 1)" }}
+            className="relative rounded-[28px] border border-white/[0.14] bg-[#0b0e1a]/82 backdrop-blur-xl p-5 shadow-[0_28px_70px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)]"
+          >
             {/* Identity Header inside Card */}
             <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/[0.08]">
               <div className="flex items-center gap-3 min-w-0">
@@ -398,9 +613,9 @@ export function ScrolltideHero() {
                   <div className="text-xs text-white/55 truncate">B.E. CS · Bangalore Institute of Technology</div>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-mono text-[10px] uppercase tracking-wider whitespace-nowrap">
-                <Sparkles className="w-3 h-3" />
-                Shipped Builds
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.08] border border-white/20 text-white font-mono text-[10px] uppercase tracking-wider whitespace-nowrap">
+                <Sparkles className="w-3 h-3 text-emerald-300" />
+                {heroData.badgeText}
               </span>
             </div>
 
@@ -409,17 +624,28 @@ export function ScrolltideHero() {
               <AnimatePresence mode="wait">
                 <motion.div
                   key={featured.id}
-                  initial={reducedMotion ? false : { opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
-                  transition={{ duration: 0.28, ease: easeOutCurve }}
+                  initial={reducedMotion ? false : { opacity: 0, y: 10, scale: 0.985 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={reducedMotion ? undefined : { opacity: 0, y: -10, scale: 0.985 }}
+                  transition={{ duration: 0.32, ease: easeOutCurve }}
                 >
-                  <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden border border-white/[0.10] bg-black/50">
+                  <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden border border-white/[0.10] bg-black/50 group">
                     <img
                       src={featured.image}
                       alt={featured.title}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
+                    {/* Animated cycle progress bar across top edge */}
+                    {!reducedMotion && !isCardHovered && (
+                      <motion.div
+                        key={`progress-${activeIdx}-${persona}`}
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{ duration: 5, ease: "linear" }}
+                        style={{ transformOrigin: "left center" }}
+                        className="absolute top-0 left-0 right-0 h-[2px] bg-white/80 z-10"
+                      />
+                    )}
                     <div
                       className="absolute inset-0 pointer-events-none"
                       style={{
@@ -473,14 +699,21 @@ export function ScrolltideHero() {
                     key={p.id}
                     type="button"
                     onClick={() => setActiveIdx(idx)}
-                    className={`px-2.5 py-2 rounded-xl text-left transition-colors ${
+                    className={`relative px-2.5 py-2 rounded-xl text-left transition-colors ${
                       isSelected
-                        ? "bg-white/[0.12] border border-white/25 text-white"
+                        ? "text-white border border-white/25"
                         : "bg-white/[0.02] border border-transparent text-white/50 hover:text-white/80 hover:bg-white/[0.06]"
                     }`}
                   >
-                    <div className="font-mono text-[10px] opacity-70">0{idx + 1}</div>
-                    <div className="text-[11px] font-medium truncate mt-0.5">
+                    {isSelected && (
+                      <motion.span
+                        layoutId="spotlight-tab-bg"
+                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                        className="absolute inset-0 rounded-xl bg-white/[0.12]"
+                      />
+                    )}
+                    <div className="relative z-10 font-mono text-[10px] opacity-70">0{idx + 1}</div>
+                    <div className="relative z-10 text-[11px] font-medium truncate mt-0.5">
                       {shortProjectLabels[p.id] || p.title.split(" ")[0]}
                     </div>
                   </button>
@@ -488,27 +721,41 @@ export function ScrolltideHero() {
               })}
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
 
-      {/* Bottom Watermark & Core Stack Band */}
+      {/* Bottom Watermark, Kinetic Stack Marquee & Scroll Prompt */}
       <div className="relative z-10 w-full max-w-[1380px] mx-auto px-6 sm:px-10 md:px-14 pb-20 lg:pb-10 pt-2 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <span
-          aria-hidden="true"
-          className="font-sans font-bold tracking-[-0.05em] leading-[0.82] text-white/[0.055] select-none"
-          style={{ fontSize: "clamp(2.5rem, 6.5vw, 5.5rem)" }}
-        >
-          CHANDAN
-        </span>
+        <div className="flex items-end gap-5">
+          <span
+            aria-hidden="true"
+            className="font-sans font-bold tracking-[-0.05em] leading-[0.82] text-white/[0.06] select-none"
+            style={{ fontSize: "clamp(2.5rem, 6.5vw, 5.5rem)" }}
+          >
+            CHANDAN
+          </span>
+          <a
+            href={`#${navLinks[0] || "about"}`}
+            className="hidden sm:inline-flex items-center gap-1.5 pb-1 text-xs font-mono uppercase tracking-widest text-white/55 hover:text-white transition-colors"
+          >
+            <span>Scroll</span>
+            <ArrowDown className="w-3.5 h-3.5 scroll-bob" />
+          </a>
+        </div>
 
-        <div className="md:text-right">
+        <div className="md:text-right max-w-full md:max-w-[460px] overflow-hidden">
           <span className="block font-mono text-[11px] uppercase tracking-widest text-white/45 mb-2">
             Core Production Stack
           </span>
-          <div className="flex flex-wrap md:justify-end gap-x-4 gap-y-1 text-xs sm:text-sm font-medium text-white/80">
-            {coreStack.map((tech) => (
-              <span key={tech}>{tech}</span>
-            ))}
+          <div className="overflow-hidden mask-gradient" style={{ maskImage: "linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent)" }}>
+            <div className="stack-track text-xs sm:text-sm font-medium text-white/80">
+              {[...coreStack, ...coreStack].map((tech, idx) => (
+                <span key={`${tech}-${idx}`} className="inline-flex items-center gap-4 pr-4 whitespace-nowrap">
+                  <span>{tech}</span>
+                  <span className="w-1 h-1 rounded-full bg-white/30" aria-hidden="true" />
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </div>
